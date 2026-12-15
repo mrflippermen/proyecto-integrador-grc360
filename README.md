@@ -1,4 +1,4 @@
-# CyberRisk 360 — Sistema de Gestión de Riesgos Cibernéticos
+# CyberRisk 360 — Cybersecurity Risk Management Platform
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask)
@@ -169,3 +169,21 @@ proyecto-integrador-grc360/
 - Control de acceso: todas las rutas de gestión requieren sesión iniciada.
 - Cookies de sesión `HttpOnly` y `SameSite=Lax`.
 - Validación de datos de entrada en servidor (rangos 1–5, unicidad de códigos, longitudes mínimas).
+
+## Quality and release readiness
+
+The demo is intended for educational evaluation with synthetic data. The methodology is aligned with the cited standards; this does not constitute certification. Validate risk calculations, access control, database migrations, secure configuration and reproducible builds before operational deployment.
+
+## Matriz de validación de GRC
+
+| Módulo | Evidencia esperada |
+| --- | --- |
+| Activos | Clasificación y valoración reproducible |
+| Riesgos | Probabilidad e impacto dentro del rango definido |
+| Tratamientos | Responsable, control y fecha trazables |
+| Riesgo residual | Cálculo contrastado con casos sintéticos |
+| Reportes | Resultados consistentes con el registro de riesgos |
+
+## Límites de despliegue
+
+Separar configuración de desarrollo y producción, gestionar secretos fuera de Git y usar únicamente datos sintéticos en la demostración. Documentar las fuentes y supuestos de cada fórmula. Los estándares referenciados no representan certificación del producto.
