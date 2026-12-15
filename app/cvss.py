@@ -39,6 +39,8 @@ def _roundup(x):
 
 def calcular_base_score(av, ac, pr, ui, s, c, i, a):
     """Devuelve el CVSS v3.1 Base Score (0.0–10.0) a partir de las 8 métricas."""
+    if s not in ("U", "C"):
+        raise ValueError("Invalid CVSS scope")
     iss = 1 - ((1 - _CIA[c]) * (1 - _CIA[i]) * (1 - _CIA[a]))
 
     if s == "U":
@@ -76,18 +78,28 @@ def vector_string(av, ac, pr, ui, s, c, i, a):
 
 
 def parse_vector(vector):
-    """Extrae las métricas de un vector CVSS 3.1; devuelve dict o None."""
-    if not vector:
+    """Validate CVSS 3.1 vectors, including optional metrics; return dict or None."""
+    if not isinstance(vector, str) or not vector.startswith("CVSS:3.1/"):
         return None
+    allowed = {key: {value for value, _ in meta["opts"]}
+               for key, meta in METRICAS.items()}
+    optional = {
+        "E": "XUPFH", "RL": "XOTWU", "RC": "XURC",
+        "CR": "XLMH", "IR": "XLMH", "AR": "XLMH",
+        "MAV": "XNALP", "MAC": "XLH", "MPR": "XNLH",
+        "MUI": "XNR", "MS": "XUC", "MC": "XNLH",
+        "MI": "XNLH", "MA": "XNLH",
+    }
+    allowed.update({key: set(values) for key, values in optional.items()})
     partes = {}
-    for token in vector.replace("CVSS:3.1/", "").split("/"):
-        if ":" in token:
-            k, v = token.split(":", 1)
-            partes[k] = v
-    requeridas = ["AV", "AC", "PR", "UI", "S", "C", "I", "A"]
-    if all(k in partes for k in requeridas):
-        return partes
-    return None
+    for token in vector[len("CVSS:3.1/"):].split("/"):
+        if token.count(":") != 1:
+            return None
+        key, value = token.split(":")
+        if key in partes or key not in allowed or value not in allowed[key]:
+            return None
+        partes[key] = value
+    return partes if all(key in partes for key in METRICAS) else None
 
 
 def score_desde_vector(vector):
